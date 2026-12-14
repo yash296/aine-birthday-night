@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aine's Birthday Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wash:#EAE5F6; --paper:#FCFAF7; --wine:#5B1A2F; --ink:#34242C; --mute:#85757F; --line:rgba(91,26,47,.22);
+  --serif:"Instrument Serif","Cormorant Garamond",Georgia,serif; --sans:Inter,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--wash);min-height:100vh;line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.hide{display:none!important}
+.label{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.rule{width:40px;height:1px;background:var(--wine);opacity:.5;margin:22px auto}
+h1,h2{font-family:var(--serif);font-weight:400;color:var(--wine);letter-spacing:-.02em;line-height:1.02;text-wrap:balance}
+h1 em,h2 em{font-style:italic}
+
+main{min-height:100vh;padding:56px 22px 64px;display:flex;justify-content:center}
+#gate{align-items:center}
+.col{width:100%;max-width:380px;text-align:center}
+h1{font-size:clamp(46px,14vw,60px);margin-top:18px}
+h2{font-size:clamp(40px,12vw,52px);margin-top:16px}
+
+.codebox{display:grid;gap:14px;margin-top:6px}
+.codebox input{width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--wine);background:transparent;text-align:center;font-size:16px;letter-spacing:.06em;outline:none;border-radius:0}
+.codebox input::placeholder{color:var(--mute);opacity:.8}
+.codebox input:focus{border-bottom-width:2px;padding-bottom:13px}
+.btn{display:block;width:100%;padding:15px 18px;border:0;border-radius:6px;background:var(--wine);color:#fff;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;text-align:center;transition:opacity .2s}
+.btn:hover{opacity:.88}
+.btn:focus-visible,.codebox input:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.msg{min-height:20px;font-size:13px;color:var(--wine)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px;margin:34px 0 0}
+.card-in{border:1px solid var(--line);border-radius:2px;padding:30px 22px 32px}
+.mono{width:76px;height:76px;border-radius:50%;border:1px solid var(--wine);margin:20px auto 18px;display:grid;place-items:center;font-family:var(--serif);font-size:40px;color:var(--wine);background:var(--wash);line-height:1;padding-bottom:3px}
+.name{font-family:var(--serif);font-size:40px;line-height:1;color:var(--wine);letter-spacing:-.015em}
+.title{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--ink);margin-top:6px}
+blockquote{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.28;color:var(--ink);text-wrap:balance}
+.by{margin-top:14px}
+
+.details{margin-top:34px;border-top:1px solid var(--line)}
+.details div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:15px 2px;border-bottom:1px solid var(--line);text-align:right}
+.details dt{flex:none}
+.details dd{font-family:var(--serif);font-size:21px;color:var(--wine);line-height:1.2}
+.guests{margin:34px 0}
+.guests p{font-family:var(--serif);font-size:20px;line-height:1.5;margin-top:12px;color:var(--ink);text-wrap:balance}
+.guests i{color:var(--wine)}
+.guests span{color:var(--mute)}
+.fine{font-size:13px;color:var(--mute);margin-top:16px}
+
+.fade>*{opacity:0;transform:translateY(10px);animation:in .8s cubic-bezier(.2,.7,.2,1) forwards}
+.fade>*:nth-child(2){animation-delay:.08s}.fade>*:nth-child(3){animation-delay:.16s}.fade>*:nth-child(4){animation-delay:.3s}.fade>*:nth-child(5){animation-delay:.42s}.fade>*:nth-child(6){animation-delay:.54s}.fade>*:nth-child(n+7){animation-delay:.66s}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade>*{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<main id="gate">
+  <div class="col fade">
+    <div class="label">You are invited to</div>
+    <h1>Aine's <em>Birthday</em> Night</h1>
+    <div class="rule"></div>
+    <form class="codebox" id="form" autocomplete="off">
+      <input id="code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter your code" aria-label="Your invite code">
+      <button class="btn" type="submit">Open invitation</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div>
+</main>
+
+<main id="invite" class="hide"></main>
+
+<script>
+const VAULT = {"salt":"y6cOZ7pff2a97ywWs8KwPg==","iter":150000,"blobs":[{"iv":"lJJJ+y76CHgWJGjE","ct":"SSaEX/EyrxoQM8h3RZ09aUNNn1SDiuU49g6LF1RriIq6oaimI+gCiVfLYyKVKPXM+5uvsVIPI81HYypT7UzIwbpPMTwrkHKVstg8JRoPU0d9abKMhauNGB57Ww3Lvo6LgD2C7TSAS1uIGdDh7tSKOX3MHiOZQAVtg7aVY8D6stks36YF2ZPAh/KGpeqPbbtIgtYytEjsb7YuCzr3OY9J/ncSuim94wAJPtyn6l3T2kKeqxcM9jbhuZBT9eIyJaqlCCqy0JcgxZcMPSvxg+lW+aHzJa99/M/jjUBI3VI4hc/9KuPevQKh/Yhi0V8vT5oYcEkb5foa+hVJ9kLKtrnbJYKxdWErEjzPEbyOfEUjyId+Nlnf5cg7o7c/D2m+GA6ZwnI3rwcJX1aKuRo9IXZ+UMpnA9CewZRGZ+VOAem74DLURO5djqevMyRGYy/7KAPSAb4NBzyCW+lKMgFVrP/3hQ97vOHeCfBQTZxybsLOLPNDEIFiU4O1iD50ldHsMFMcuWvJUOAUqWGdXrIibeFoZc3iHs8HrLa3UdI5Ia/dwz9UDEwro8p9bL7MgICfba/IrNjDr4zi4y2w6DU5KOqx69Bdln2p2woCXfxIBvbQhX2udliJGd75coF+1nkSwtltr8Xkj7axTYv5gET5GLm7SHjuu94gOhSPi3JoOCU="},{"iv":"2FBgamtbiz1G7TfI","ct":"zbajzUtbIWErDE5pkrQO8XBjw1z+9zRY34xQ5cNNsqe3idn/S27lKIJeMC9LDbs68DDuy/IOQmA8IvIaeMeB5KYgyz9x4BF+dO58Ae9uRyNYmW1fmNWy9MwFzq4FXhxSH86jF2caGXKFpjOdPoxMH9001Ag4IE+jdMXVlpunK0QhxbYRFh91qYCbHi3UadHn+KXJaebPtigh6BAPr9MRnvCG8vmVRSxGriPv9pxvUbPm7LFG5BrpPVFFL5v6iqzo8yRnhAycFP4lAWXrNbgF46dICpjHdLXX93SbtMjXwz8YuUpV2fPaKEc1FQOEE9kGxK5PJCpVRfR1VVKcmdaYV4zbhRYJD4bukA+MhJ0Wph7H8XU5oCudO8ENJpo2o2GU0F4W2Dp7+bUOAdNzEI55fIOj/5xXxgfrc6aQ4s530yAcQhlbK9NeQdcChnZLC8k7pZlcPi1GX+DjbPkCCwCR4ujqYjQqMoVE7MTny8cy5aSOZ0eiDhaHi5zhPGfG8yfxoddSM7qCJgIioSuB6r+4bDkW28fGL04Nv9vJ+k38cygHEsTg3TxLBFeANzXhbWQQtm8aU7A8imymMT14ZglgoeoaZpv96H4="},{"iv":"/9lckRN23mIS6Wx2","ct":"Y7JmbF8BBy0Tj27XAkWKXAGFyp33FuurhHaV6TlSbmXhbip3+sGRMczOYTQ6dYXnwBRKzmrtc+fz2QMXbwX+/nEaIMfmoKpduEEAnQe5BP2hlnE0ewFwIQFbLBs3A2787gy8SQhWdGLWb4SUlPv2sd2MOeaqfn7bUIujnCHEsanfjB6ksemTr8Hi9PU+UAn+6sKxAU17WzqpUaL3fjx5F0pm8HRI+uwoEmTJ3c0Kc6sDZwgR0i9PiO5ftwkt0UcKkpt/iLCeYyQ1pxiuO8u6aPQylipbRaFgZwH4m54PphG5JBH/ywOGGbSrLmnj6Kig8yb2EWycj2SKTbc6ukoDxXLARgbAUUwa7qYhtjQHCZLm7gsmHE94bsdQZSUxmsDbKLiM61wtXIxDCuLEZ3NaCRljpEi4WSVgOiGdlHq9rIyX2rSv9/E7gNr1cHh1RsdxGI7Z9fqW1Klp41UciRC4R858nkuvDUeVZ6UkYE4cr3M4zr6cm9zc2isfC1UhRQFbKxSxsXE9g+YqB/1Mek2pmuiRq2jbZJ0QuUK2UZu8/q3anQHTL4JOHSAKMhChl+IXum6Fc3W8PRXcheKqVcYptNPR9DH1gBUoCJtDCv7i"},{"iv":"vpzZUgP7+O7xTTms","ct":"hRKNWoc8HWfH8+BdpVkgulLnyanGorAz7X3B3KmHxtE3Dav9xMLXnPDcpnFwavXVczsovIwmZrMZZ+52wDRRT/Gd+T7zxSqUdCO2z3JLyH24s/s036ZbOZqIQ2um264nzAT34fTDDT1FWHCcsxzgKuapm5FzbttBfLqQp2fEKPfQlXaogNu9W4hqyQt1e7cAOl21+na8XA5gTQbJ3FY4hBTkBPCjGzQOHawYgAFi6s5SVB6ehW5v3i03egh9pjgE/7xMOFzl0hna591RFCmFI69WOzJnSw8AeDhKejJUj5nbs+kleGu6Px4VDZ9WgqkLaPL58GKjcvZvWROLqUt+7+i0eDmiPEw/yHd4p/mebtf/3lVGAZSZVp3DmRlvoqXnBeCGWzn7eK1GQWZbnMHZ2/ayDThT+w9OPyjNnl4PDrSfolpa6RfjlUYNUEiEOh9ON02yZf6FogpSpbcc3bt1ZsSk89kKD6/cAYECi6vPOJq46zBvT84mabsUjc6JL9VQJHwhi8vaO7q+YdikI+BT9+x+bAXZnGvepYFEM5vcsueEmqnZv38pIIbdiUDmKwNVGC445hBggR9trVo="},{"iv":"bJTY/+4tK4gGjxTy","ct":"AX3+k/xN1N/nK98++sgwbC/EiQFh/ud03rB8kxEgnTHjvjI2axuhgvfxyVMv/PPQQvDgmREokdP8S69RsqkiSIATkZ4/+41GmFwKo7kRFX16PvdiyU/wlwpwFIyHHWxULrljxyGkRruuNREDZKDBY+S8rWM447tftCBqjInpo1RzLPuOAN2rwov5IE8CiNjliTpN/p9NuwThvolpv/tyyLaYcy+xu3nZLf7mcGQiyBiecLNnrUkpRKglDlMKG4scInuOXbcwU3hS+UGMFwubSQ0ofq20GyiIxx2ETO1Uv86VKXqsbB9P/FfzUG4dy5PSIeFB50t91kXZFTwy2S2u2GCTglFZY/W6KTZ2o93dKDS2ZOW3utMYgRR8PA8VOOCQlbeWlHjQlRg9zB3gBKR+R6xzz5vWydtNmACfq6i1xGY33iGxLXiB7Y50Srt83pTdYnP8v3krOslmbU6yDM0A5DsdNoBEtgw3M+yC09IxhVKuvsfShd1DAFgDgFAmcq4fZC+FaTfe4CNMsxQsMbMRdBSXQz00/C2IYKlSfvyiY8cphHUaUiWMa+IHIlG/wHTGa0/m6rwH5SImsoUTD+9z/WRW3L0H5XIUAddOB5eKyauqV42MMTxGFNyk25WFuQ=="},{"iv":"bg4rkesy/t64WZCn","ct":"TWfQqjksTzXrXpkaiMh5hGrDlaciAtCbVJp4H+U6/Xw6+iHJkLqAG3ky+dHz4IrH+jb24nJumhzDdXbg6rF11NygPSJfm1x6fOD3a2D4A7Fi6/RY+nCO1kjFYpD1tH7O98C1sl79dL/hQygQCfBMWtvST48j2Fi75IHwVZpxtQWEihmfzIzBEXn4KOP8+5p3Jk5wFWXXHRmfoz1pBLKoy/DmLPXBqvkgt83TA/y6yAYRMFAvsyJrGQ9lC05U9wIdO83+BoNGtkvv9OSEafK58qMZAl+dAlSyi0PHYnAb0ZEdQAghW/gDCInmjMzVLhKvVdQPQVdrfG7MFNvAZ350tJHLcCyD3ROSDTpg2lUtgIReC+BnRqe5QsDq8HVDMfnxha9ExQXASMj7IW0M/UH+JtdcsIM4s35GbPAqKgzaGinOSVmnqdEB/F4WbR/soP0jXOEy0PSiYlUWarIInkLCtFarbsVnYMO1t6ZmEkqgf7yKwadq1pw7EcETNV7ExQ+RnP1lpwbNzPHHMFPUd+PoMtvuMN0XVI9KIkccnR6jRjtd8DQfBlbBTRZ/fE/SFTOm8lg8UBxEQo41Egdyoz+zCEyd8pYcJSmCRU/Q22I="},{"iv":"NuP4kw3cG1xLztfY","ct":"LjPufg+RCSzDye5tG+Lrf8VxGFgAiIe/1t40G8gtF32Lc27ziXiwqw6k2C5B0ABZ+zPyO8CmpcyFDC/pjEhLccR9u3avtBXrV7feCvv5ddG4zqBgY7U802xrt3lm1dgHtjbmL559fU1jyM4Nj08/kGp1m9+vKB+F8gcPxZMf1jownYu2XZE5bWxnuSknYqJSP6ROiUss64rfc+ZOd9Cjm2ITeeBy82QdcqWX4wN9+4oVwYw/iFrujY1k6MNjW5acvYZnnYYlaL6VHxLhSH8QVOnaRvV2KUZXSBqErDdX/ds5rDXYI0v57q1lfXK0GWkhQklmnV16W/aJoA4L12YyL2YTXgGVJXpX9JhAO9GcO4oxW8oSrBKSqwoH/dXQgoUuUHELObYfFs7TNBLOQNBDgiGk5YD/KWMQGxjbGjUo+P5OJjL1NgAIMIuleqV/fZjTxi0neIziIf+xUqz3D8qRYf0T3hyrNyyhYUIoNfRxopGmfGiECCdCflXAQcX4oeg1B3a1wf93C4gLlpW/SVrAbs8C5sViXOZsoa0EiplyrG+HTGNtuORqRnT8Urnj+XelviubPA3h"},{"iv":"UMPPtfKIUy3gTFfp","ct":"fnC2jeAwTNa8CdWnMU49yHktH6uusqFhJy2t0u60R6fvfVX4NvIGvfwkmzUb7YtqVZ3K1/E/XAwYGherJJZatipkHN4LI3BGZloWNPlsgI6AUpFOZ3n0oGY6Sv9YhiXeVxqf6xOwJtU0EIX141CfKpk0yQzJV5z282snoL6732pWLyjqSIQibp8YknHoRBWqKQ7Lp2nH4Hl7k6GCeXsYqZ0OdK/3dYNnpG/TDJBVaWOzTlUKtZbNzW7Y3GTpIBYVKItJKFSdnmW1WJ1Yltc/Octx57MIvgwqUqttOYfi7nCXsorhbNupHb6yLCqKqtQegCYM09E/vi37kHKrE4hlzEbdgh+OwswkAar5vTGqVmAVdIBRfmtDqiQHojMy1Krnju61TBAPwT7+jx2MqJYETKWuNytZers33m/RSfiz+EwPjGgYLwYTIOJmH7D/9WFnKTBXVgWNztCTNDsSxvXlR7acPOTf9WEI+vJw0GtwDnktq4CQQoMfQaaipiwo6eyXurZ1ueQhU6Fmez6bdrzDuimaT8zGue828hDL/0f2PsnOIM3pA1+tq8xERa0L2lk="},{"iv":"QSalOy/UO3emqiJe","ct":"8SA2DdqUrwAqtCKQmVp+YPNYMJs6SgvWV/FQkijuH8UCdiyEdKKVi6cZwsi+jDABaJagNopxDGvOh/O3tc9ho9XfPaAKHf3XGuuM+WdopuuHmNZE7fXJZgHZN7cOHVX23kzGXfsSr4CSvVPsHV5DsBihwPePNM4cxne3vjXwEX3a6LnexO+FJKsWOjuNyFcW4rVsLm5pKWhqrH46NJswcCVAF4dsdR0n2KkYzoYm0o86SqJUl5tAsZ/hp4nwdOAU5qjTCqRSmXtW/rHgdOgKaZYxQfGIe7fhKyPZB+ieoy/1AEZpNg6hlqLRKi/FCQuegdkMcIWKinaAnAHBqmi+o+67Y5PPVQvTR3Rf+o0KRB72dU3ZPm9DXxveeWlSMxeClMW8nfcvZLDFgxYCy/Y2PmO05NcmBSuBfkQBDTWCtYVIHfoJjDrD07G79/ETS9OGRywHLBDrqR7ziI/SZ6KDITS2vJv9oaTwgMOuQMaaEjh6dn/+UW4TadXtlZrkbfg/qZDfj4VIOeaDFPtrwFiwyd1FSK1hO7z+VqGAF4e3IogtdqFhFjctLlonLAnO+yCoE0Y76HQkK+wfa8kmjNm5zw=="},{"iv":"Sg80PlRcaVYNM18h","ct":"P6T6e9Y3fCBl23K0/xZ56JowqnHr9+XP27kn6IzYBVNNdxMBcpAg+uHvBN1v9whjcIlTMgz01uRdtbnqFPrZ0dosBTk8S0VuQmJefPsEiMfREl8QHno2oiR9BxCWxXk9LAXUcOgNTmKUqTS/ccQwCaW+KeRn0BI4urD87Qu9vi/IHxasBemCI38lzAuuY5O9W1Qc+Jw5rfvMv+FSOayVrDDUhF5vLII7h3QSFcclv5VqS8w8G0GHUdmtWnUVFAElDqTPKf+2oLUw7DABl7D7x+Qxz2SVxwlNvCmdrxF5rSLc57pNHBCpJG0LHTwmLfLzUx8q/foasZGx7dJuA47AsjzJ774gsYeL2FJcWVibTj9RpFwNUsSNYM25CA9J8lqVBCicQ2yr9iHkPgubqgG7vNYmIMvlXC28hSfZV8gGez/AGARrQ5N+GDJUGq9Qgd8FAvuK1eXIdbNNTUpvddBKI1+jrK8d5ypMXg4gEHCnamzkKwr6VQtDnTvZnE5hdix1Ugbs3G1YexteaC3KIb+FYppMqojaV3oRrkL4n0yrV0zqB1xvZdzxcs7NoQur6gHN8R1PZ0wjfEEZHM1COTVdrT6+Wgo8L0c="},{"iv":"/oLgQOS5evoZ3Giz","ct":"0V2ZGSNkOrh8XHNd17fubDdjZXdj4aheiIuS4GZaJmITh6yi7FpQckPA4TbkjrUzgpwPPDhhY4yKr86g+NOm5SUUQZI/GEzi+lkCqAshnEYnwWFaDbC3+WPKQIPfsPDFJ6C2cuAk7x7cobNOm4NDvjS5qVmBhkbcyMR+yfQv5C5OozS/OFQ2UpgRUGYQI56jhD8kmHbQktyJTfkvi6HWWJS5qTWfm6BH1/OTt+nh+tEss/DkdB6jVW7rJ1FLIeFg3hpQUJ+7AFHn9bCSsRJvRZ7FvasHSyrkuFVFLW09UjZqtX1JnkyOOCVb2orp/UkQ0lAQWVJ8XVQKQh98uOYrmzB2LBTjG/Q/4B1zHU0Iz9HEgiw+DFyOq5DaO0dI2dml//zEIc37EnQfzG1ZFPZW2f4u1KuT7BDxds8/VkTIvFqNWbbtcGg6XkLBsNQIIhZyLusgOg0OFItGM6Vrjl4yU79V3Jmkx9NX3k4Iau4KnrXRI8K6845rYvwt8iAryJuVsn/8zsBQ+THY2Za54jIXriqzwlB+9TvWqA8OQfyD33t1nj54Qq4UyAu+NQyteuM6rtzzoLrsDNXUatIhoFUlwrGv4c81I4h1ZZJigt4zWSuTDGXgi1gA1zYXbV4u3cwDV04Wx/2p3UVJBWywo5SOnNvk0G0N"},{"iv":"sHDIrFqiv5Qt5qMI","ct":"K51AT2dR3X9gDonlS+pEw3ICqYTUMtS18xMWx7aTQMfX8nVsndcrLRLI9IZUQVYO/APJJ4H3vycsYNLpvaqlU3E7v79rkEyoc1HNOGETNuBLanUuxzx75KCUALj6Opc6Z3WyMoXWiV5v6qZIF0Z6uaAaWafcYH0Tojrf3FwhajWs9MSpm2Btx5so/ClkReclw1J7NQVC/bRgtBEDgJkFE2Sz8BBfyyXiR0HoDY+WM4J6a0M6HLCRe9VBHSxG3oNDm7MCD4eru+MC7dzbiwfAelXGWzH0Kgdjg6kDlYT4Npph6gsFUQMfpruytC/KQtKQO1v+9arzjtWW3sfbUc3kB+kSd1zFOgL+kA/xff+PELlhEgREJUjU+WFKosjSH+x7Cp/ff4wuB530F39ZuC2ipuvL0TRkpT2H4q+GVJjVDO+Ez7cr/3Yd9hObXOFeYbBFNBX7b/VWqyiqbDWy1t+Y9LZZDSJJYSajsnK0eSBhlo/bzksKLyx1obtwav9gsuityHWhV7E3DfOBLg2FjlYRI4yLlJtrh05Y0lwQcRWQ/VHjxEMBD58ExhODMjuP1izgepigWKZ1YHl/z3HvvQ=="}]};
+const PLAIN = /*__PLAIN__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function unlock(code){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(VAULT.salt), iterations:VAULT.iter, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  for (const b of VAULT.blobs){
+    try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(b.iv)}, key, b64(b.ct)))); } catch(e){}
+  }
+  return null;
+}
+
+function show(g){
+  document.documentElement.style.setProperty('--wash', g.wash);
+  const e = g.event;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(`I'm in for Aine's birthday night. ${g.name}`);
+  $('#invite').innerHTML = `<div class="col fade">
+    <div class="label">Aine's Birthday Night</div>
+    <h2>${esc(g.name)}, <em>you're invited.</em></h2>
+    <section class="card"><div class="card-in">
+      <div class="label">No. ${g.n} of twelve</div>
+      <div class="mono">${esc(g.name[0])}</div>
+      <div class="name">${esc(g.name)}</div>
+      <div class="title">${esc(g.cls)}</div>
+      <div class="rule"></div>
+      <blockquote>&ldquo;${esc(g.quote)}&rdquo;</blockquote>
+      <div class="label by">Aine, on you</div>
+    </div></section>
+    <dl class="details">
+      <div><dt class="label">Date</dt><dd>${esc(e.date)}</dd></div>
+      <div><dt class="label">Time</dt><dd>${esc(e.time)}</dd></div>
+      <div><dt class="label">Place</dt><dd>${esc(e.place)}</dd></div>
+      <div><dt class="label">Plan</dt><dd>${e.plan.map(esc).join(', ')}</dd></div>
+    </dl>
+    <section class="guests"><div class="label">${esc(e.rosterNote)}</div>
+      <p>${g.roster.map(n => n === g.name ? `<i>${esc(n)}</i>` : esc(n)).join(', ')}</p></section>
+    <div><a class="btn" href="${wa}" target="_blank" rel="noopener">Tell ${esc(e.host)} I'm in</a><p class="fine">${esc(e.fine)}</p></div>
+  </div>`;
+  $('#gate').classList.add('hide'); $('#invite').classList.remove('hide'); window.scrollTo(0,0);
+}
+
+async function tryCode(raw){
+  const code = raw.toLowerCase().replace(/\s+/g,'');
+  if (!code) return;
+  const msg = $('#msg');
+  if (!window.crypto || !crypto.subtle){ msg.textContent = 'Open this link in Chrome or Safari to unlock it.'; return; }
+  msg.textContent = 'Checking…';
+  const g = await unlock(code);
+  if (g) return show(g);
+  msg.textContent = "That code doesn't match. Check with Yash.";
+}
+$('#form').addEventListener('submit', ev => { ev.preventDefault(); tryCode($('#code').value); });
+
+if (PLAIN && PLAIN !== 'gate') show(PLAIN);
+else if (!PLAIN && location.hash.length > 1) tryCode(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>
